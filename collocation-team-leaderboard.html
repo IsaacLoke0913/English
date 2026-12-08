@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Collocation Lucky Draw</title><style>
+:root{color-scheme:dark;--bg:#0b1225;--panel:#151f37;--line:#30415d;--muted:#aebed6;--accent:#79d9ff;--green:#77e3aa}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#203454,#0b1225 70%);color:#f5f8ff;font-family:Arial,sans-serif;min-height:100vh}main{max-width:1500px;margin:auto;padding:24px 32px}header{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:20px}h1{font-size:clamp(26px,3.4vw,48px);margin:4px 0 6px;letter-spacing:-1px}p{margin:0;color:var(--muted);line-height:1.5}.eyebrow{font-size:12px;letter-spacing:3px;font-weight:bold;color:var(--accent)}button{font:inherit;font-weight:bold;border:1px solid var(--line);border-radius:12px;color:inherit;background:#23334e;padding:12px 16px;cursor:pointer;transition:background .15s,transform .15s}button:hover:not(:disabled){background:#344b6d}button:focus-visible{outline:3px solid var(--accent);outline-offset:3px}button:disabled{opacity:.55;cursor:not-allowed}.toolbar{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}.layout{display:grid;grid-template-columns:minmax(320px,.85fr) minmax(390px,1.15fr);gap:22px;align-items:start}.panel{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:20px;box-shadow:0 16px 45px #0003}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}.stat{padding:10px;background:#0d172b;border-radius:12px;text-align:center}.stat span{display:block;font-size:11px;letter-spacing:1.5px;color:var(--muted);text-transform:uppercase}.stat strong{display:block;font-size:26px;margin-top:4px;font-variant-numeric:tabular-nums}.wheelwrap{position:relative;max-width:430px;margin:12px auto 8px;aspect-ratio:1}.wheel{width:100%;height:100%;display:block;transition:transform 3.5s cubic-bezier(.12,.72,.12,1);filter:drop-shadow(0 6px 14px #0006)}.pointer{position:absolute;top:-2px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:16px solid transparent;border-right:16px solid transparent;border-top:37px solid #fff;filter:drop-shadow(0 3px 2px #0008);z-index:2}.primary{width:100%;background:#8cddff;color:#08223b;border:0;font-size:21px;padding:15px}.primary:hover:not(:disabled){background:#b7ebff}.wordbox{margin-top:14px;text-align:center;padding:15px;border-radius:14px;background:#0c172b;border:1px solid #334b6b;min-height:94px}.wordbox small{color:var(--muted);letter-spacing:1.4px;font-size:11px}.wordbox strong{display:block;font-size:32px;color:var(--accent);margin-top:5px;overflow-wrap:anywhere}.actions{display:flex;gap:8px;margin-top:10px}.actions button{flex:1}.panel h2{font-size:23px;margin:0 0 6px}.sentences{display:grid;gap:9px;margin-top:16px}.sentence{display:flex;align-items:center;gap:12px;text-align:left;font-weight:normal;line-height:1.45;font-size:clamp(15px,1.45vw,20px);padding:12px 14px;background:#1c2a44;min-height:55px}.sentence:disabled{opacity:1;color:#c5d0e1}.sentence.done{background:#163a34;border-color:#367d65;color:#e3fff0}.sentence.miss{background:#362b42;border-color:#83516d}.number{font-size:13px;color:#b5c7de;min-width:24px}.fill{color:var(--green);font-weight:bold;text-decoration:underline;text-underline-offset:4px}.miss .fill{color:#ffb8cc}.feedback{min-height:48px;padding:13px 0 0;font-weight:bold;line-height:1.4;color:var(--muted)}.feedback.good{color:var(--green)}.feedback.bad{color:#ffb5ba}.timerbar{height:5px;border-radius:9px;background:#33415b;overflow:hidden;margin-top:5px}.timerbar i{height:100%;display:block;background:var(--accent);width:100%;transition:width .2s linear}.rules{font-size:13px;color:var(--muted);margin-top:13px;line-height:1.5}dialog{background:#17243d;color:#fff;border:1px solid #506380;border-radius:20px;padding:26px;max-width:440px;width:90%}dialog::backdrop{background:#0009}dialog h2{margin-top:0}dialog button{width:100%;margin-top:16px}@media(max-width:780px){main{padding:16px}.layout{grid-template-columns:1fr}header{align-items:flex-start;flex-direction:column}.toolbar{justify-content:flex-start}.wheelwrap{max-width:340px}}@media(prefers-reduced-motion:reduce){.wheel{transition-duration:.1s}*{scroll-behavior:auto!important}}
+
+/* LEADERBOARD + TEAM SELECTION */
+.leaderboard {background:var(--panel);border:1px solid var(--line);padding:16px 20px;border-radius:18px;margin-bottom:20px;}
+.leaderboard h2 {color:#facc15;font-size:22px;margin:0 0 12px;}
+#ranking {list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;padding:0;margin:0;}
+#ranking li {display:flex;align-items:center;gap:10px;background:#0d172b;border:1px solid var(--line);padding:12px;border-radius:12px;}
+#ranking li.leading {border-color:#facc15;}
+.rank {color:var(--muted);font-size:14px;}.team-name{font-weight:bold;overflow-wrap:anywhere;}.team-points{margin-left:auto;font-size:24px;color:var(--accent);font-weight:bold;white-space:nowrap;}
+#teamDialog {max-width:520px;text-align:center;border-color:var(--green);}
+#teamDialog h2 {color:var(--green);font-size:30px;}
+#teamDialog::backdrop {background:#000c;}
+#teamButtons {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:18px;}
+#teamButtons button {margin:0;background:#254d79;font-size:20px;min-height:70px;overflow-wrap:anywhere;}
+#teamButtons button:hover {background:#356b9e;}
+#winningTeam {margin-top:10px;color:#facc15;font-weight:bold;}
+</style></head><body><main><header><div><div class="eyebrow">ENGLISH CLASS • VOCABULARY GAME</div><h1>Collocation Lucky Draw</h1><p>Spin the wheel. Find the sentence. Complete the collocation!</p></div><div class="toolbar"><button id="rules">How to play</button><button id="full">⛶ Full screen</button><button id="reset">↻ Reset</button></div></header>
+<section class="leaderboard">
+    <h2>🏆 Leaderboard</h2>
+    <ol id="ranking" aria-label="Team rankings" aria-live="polite"></ol>
+    <p id="winningTeam" hidden></p>
+</section>
+<div class="layout"><section class="panel"><div class="stats"><div class="stat"><span>Score</span><strong id="score">0 / 12</strong></div><div class="stat"><span>Remaining</span><strong id="remaining">12</strong></div><div class="stat"><span>Time left</span><strong id="time">15s</strong><div class="timerbar"><i id="bar"></i></div></div></div><div class="wheelwrap"><div class="pointer"></div><svg id="wheel" class="wheel" viewBox="0 0 400 400" role="img" aria-label="Random word wheel"></svg></div><button id="spin" class="primary">SPIN THE WHEEL</button><div class="wordbox" aria-live="polite"><small>YOUR LUCKY WORD</small><strong id="word">Ready?</strong></div><div class="actions"><button id="pause" disabled>Pause timer</button><button id="skip" disabled>Reveal / skip</button></div><p class="rules">Select the answering team after each correct answer. Each word is drawn only once per game.</p></section><section class="panel"><h2>Find the matching sentence</h2><p>Click the sentence that best fits your lucky word.</p><div id="sentences" class="sentences"></div><div id="feedback" class="feedback" role="status">Spin the wheel to begin!</div></section></div></main><dialog id="help"><h2>How to play</h2><p>1. Spin the wheel to draw a random word.<br>2. Find the sentence that matches the word.<br>3. Click your answer within 15 seconds.<br>4. After a correct answer, select the team that answered. That team earns the configured points. Incorrect answers can be retried before time runs out.<br>5. Each word is removed after its round. Play until all words have been drawn.</p><button id="closeHelp">Let's play!</button></dialog>
+<dialog id="teamDialog" aria-labelledby="teamHeading">
+  <h2 id="teamHeading">🎉 Correct Answer!</h2>
+  <p id="correctSentence"></p>
+  <p style="margin-top:12px">Which team answered correctly?</p>
+  <div id="teamButtons"></div>
+</dialog>
+<script>
+'use strict';
+// EDIT QUESTIONS HERE: Add one {word, sentence} pair per line.
+// Use exactly one ___ for the blank; use a unique answer word per question.
+const data = [
+  {word:'Make',sentence:'You should ___ an important decision carefully.'},
+  {word:'Heavy',sentence:'The football field was flooded after the ___ rain.'},
+  {word:'Win',sentence:'Our team hopes to ___ the final match.'},
+  {word:'Strong',sentence:'My father prefers ___ coffee with a bold taste.'},
+  {word:'Break',sentence:'The runner hopes to ___ the world record.'},
+  {word:'Take',sentence:'Let’s ___ a short break before the next round.'},
+  {word:'Gain',sentence:'New employees can ___ valuable experience through training.'},
+  {word:'Complete',sentence:'You must ___ the final mission to unlock the next level.'},
+  {word:'Perform',sentence:'The player must ___ a difficult task to unlock the next level.'},
+  {word:'Conduct',sentence:'The company plans to ___ an investigation into the cheating incident.'},
+  {word:'Commit',sentence:'Players who ___ fraud may be permanently banned.'},
+  {word:'Carry',sentence:'Every decision you make in the game may ___ significant risks.'},
+];
+// END OF QUESTIONS
+
+// EDIT TEAM NAMES AND POINTS HERE
+const teamNames = ['Team A', 'Team B', 'Team C', 'Team D'];
+const pointsPerAnswer = 1;
+const teamScores = Object.fromEntries(teamNames.map(name => [name, 0]));
+let pendingAward = null;
+
+function updateLeaderboard() {
+    const ranking = $('ranking');
+    const sorted = Object.entries(teamScores).sort((a,b) => b[1]-a[1]);
+    ranking.replaceChildren();
+    sorted.forEach(([name, points], index) => {
+        const li = document.createElement('li');
+        const rank = document.createElement('span');
+        rank.className = 'rank';
+        rank.textContent = '#' + (sorted.findIndex(entry => entry[1] === points)+1);
+        const team = document.createElement('span');
+        team.className = 'team-name';
+        team.textContent = name;
+        const value = document.createElement('span');
+        value.className = 'team-points';
+        value.textContent = points + ' pts';
+        if (points > 0 && points === sorted[0][1]) li.classList.add('leading');
+        li.append(rank, team, value);
+        ranking.append(li);
+    });
+    const winner = $('winningTeam');
+    winner.hidden = pool.length !== 0 || pendingAward !== null;
+    if (!winner.hidden) {
+        const top = sorted[0][1];
+        const names = sorted.filter(entry => entry[1] === top).map(entry => entry[0]);
+        winner.textContent = top === 0 ? 'Game complete — no points awarded.' :
+            (names.length === 1 ? '🏆 Winner: ' : '🏆 Tie: ') + names.join(' & ') + ' — ' + top + ' pts';
+    }
+}
+
+function selectTeam() {
+    const dialog = $('teamDialog');
+    $('correctSentence').textContent = data[pendingAward].sentence.replace('___', data[pendingAward].word.toLowerCase());
+    const buttons = $('teamButtons');
+    buttons.replaceChildren();
+    teamNames.forEach(team => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.textContent = team + ' (+' + pointsPerAnswer + ')';
+        button.onclick = () => awardPoint(team);
+        buttons.append(button);
+    });
+    dialog.showModal();
+}
+
+function awardPoint(team) {
+    if (pendingAward === null || !Object.hasOwn(teamScores,team)) return;
+    const id = pendingAward;
+    pendingAward = null; // prevent duplicate awards
+    teamScores[team] += pointsPerAnswer;
+    score++;
+    $('teamDialog').close();
+    feedback(team + ' earns ' + pointsPerAnswer + ' point(s)! ' + data[id].sentence.replace('___',data[id].word.toLowerCase()) + (!pool.length ? ` Final score: ${score}/${data.length}.` : ' Spin again for the next word.'),'good');
+    render();
+}
+
+const palette=['#235eac','#a6438e','#087e77','#b65a21','#5f49b1','#b13c55','#2c7c45','#82651c'];const $=id=>document.getElementById(id);const svgNS='http://www.w3.org/2000/svg';let pool=[],order=[],results={},score=0,picked=null,spinning=false,paused=false,rotation=0,interval=null,deadline=0,left=15000,spinTimeout=null,generation=0;
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function svg(tag,attrs,content){const e=document.createElementNS(svgNS,tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,v);if(content!==undefined)e.textContent=content;return e;}
+function draw(){const w=$('wheel');w.replaceChildren();w.style.transition='none';rotation=0;w.style.transform='rotate(0deg)';const n=pool.length;if(!n){w.append(svg('circle',{cx:200,cy:200,r:193,fill:'#174d42',stroke:'#9ce6c5','stroke-width':4}),svg('text',{x:200,y:205,'text-anchor':'middle',fill:'#fff','font-size':32,'font-weight':'bold'},'COMPLETE!'));return;}const point=a=>[200+192*Math.cos(a),200+192*Math.sin(a)];pool.forEach((id,i)=>{const a=-Math.PI/2+i*2*Math.PI/n,b=a+2*Math.PI/n,m=(a+b)/2;const [x1,y1]=point(a),[x2,y2]=point(b);w.append(n===1?svg('circle',{cx:200,cy:200,r:192,fill:palette[id % palette.length],stroke:'#fff','stroke-width':2}):svg('path',{d:`M 200 200 L ${x1} ${y1} A 192 192 0 ${n<2?1:0} 1 ${x2} ${y2} Z`,fill:palette[id % palette.length],stroke:'#fff','stroke-width':2}));const r=n===1?105:121;w.append(svg('text',{x:200+r*Math.cos(m),y:200+r*Math.sin(m),'dominant-baseline':'middle','text-anchor':'middle',fill:'#fff','font-size':n>8?Math.max(10,Math.min(18,160/n)):n>6?20:24,'font-weight':'bold'},data[id].word));});w.append(svg('circle',{cx:200,cy:200,r:43,fill:'#101b31',stroke:'#fff','stroke-width':3}),svg('text',{x:200,y:205,'text-anchor':'middle',fill:'#fff','font-size':13,'font-weight':'bold'},'LUCKY'));w.getBoundingClientRect();w.style.transition='';}
+function showTime(){let s=Math.ceil(left/1000);$('time').textContent=s+'s';$('time').style.color=s<=5?'#ffb5ba':'';$('bar').style.width=100*left/15000+'%';$('bar').style.background=s<=5?'#ff8c98':'';}
+function feedback(message,kind=''){$('feedback').textContent=message;$('feedback').className='feedback '+kind;}
+function render(){ $('score').textContent=score+' / '+data.length;$('remaining').textContent=pool.length;updateLeaderboard();$('spin').disabled=spinning||picked!==null||pendingAward!==null||!pool.length;$('spin').textContent=pendingAward!==null?'SELECT A TEAM':spinning?'SPINNING…':!pool.length?'GAME COMPLETE':'SPIN THE WHEEL';$('pause').disabled=picked===null;$('pause').textContent=paused?'Resume timer':'Pause timer';$('skip').disabled=picked===null;const list=$('sentences');list.replaceChildren();order.forEach((id,i)=>{const b=document.createElement('button');b.className='sentence';b.disabled=picked===null||paused||Object.hasOwn(results,id);const num=document.createElement('span');num.className='number';num.textContent=String(i+1).padStart(2,'0');const t=document.createElement('span');const parts=data[id].sentence.split('___');t.append(document.createTextNode(parts[0]));if(Object.hasOwn(results,id)){const answer=document.createElement('span');answer.className='fill';answer.textContent=data[id].word.toLowerCase();t.append(answer);b.classList.add(results[id]?'done':'miss');}else{t.append(document.createTextNode('________'));}t.append(document.createTextNode(parts[1]));b.append(num,t);if(Object.hasOwn(results,id)){const mark=document.createElement('span');mark.style.marginLeft='auto';mark.textContent=results[id]?'✓':'–';b.append(mark);}b.onclick=()=>answer(id);list.append(b);});}
+function stopTimer(){clearInterval(interval);interval=null;}
+function tick(){left=Math.max(0,deadline-performance.now());showTime();if(left<=0)finish(false,'Time’s up!');}
+function startTimer(){stopTimer();deadline=performance.now()+left;interval=setInterval(tick,100);showTime();}
+function spin(){if(spinning||picked!==null||pendingAward!==null||!pool.length)return;spinning=true;paused=false;left=15000;showTime();$('word').textContent='Spinning…';feedback('Get ready to match the word!');render();const idx=Math.floor(Math.random()*pool.length),selected=pool[idx];const center=(idx+.5)*360/pool.length;const target=(360-center)%360;rotation=360*5+target;$('wheel').style.transform=`rotate(${rotation}deg)`;const g=generation;spinTimeout=setTimeout(()=>{if(g!==generation)return;spinning=false;picked=selected;$('word').textContent=data[picked].word;feedback('Choose the matching sentence.');render();startTimer();},matchMedia('(prefers-reduced-motion: reduce)').matches?120:3550);}
+function answer(id){if(picked===null||paused||Object.hasOwn(results,id))return;if(performance.now()>=deadline){finish(false,'Time’s up!');return;}if(id===picked){finish(true,'Correct! Select the team that answered.');}else{feedback('Not quite! Try another sentence.','bad');}}
+function finish(correct,message){
+    if(picked===null)return;
+    if(!paused)left=Math.max(0,deadline-performance.now());
+    stopTimer();showTime();
+    const id=picked;
+    results[id]=correct;
+    pool=pool.filter(x=>x!==id);
+    picked=null;paused=false;
+    if(correct)pendingAward=id;
+    $('word').textContent=data[id].word;
+    feedback(message+' '+data[id].sentence.replace('___',data[id].word.toLowerCase())+(correct?'':!pool.length?` Final score: ${score}/${data.length}.`:' Spin again for the next word.'),correct?'good':'bad');
+    draw();render();
+    if(correct)selectTeam();
+}
+function pause(){if(picked===null)return;if(!paused){left=Math.max(0,deadline-performance.now());if(left<=0){finish(false,'Time’s up!');return;}stopTimer();paused=true;feedback('Timer paused.');showTime();}else{paused=false;feedback('Choose the matching sentence.');startTimer();}render();}
+function reset(){pendingAward=null;for(const team of teamNames)teamScores[team]=0;if($('teamDialog').open)$('teamDialog').close();generation++;clearTimeout(spinTimeout);stopTimer();pool=data.map((_,i)=>i);order=shuffle([...pool]);results={};score=0;picked=null;spinning=false;paused=false;left=15000;$('word').textContent='Ready?';feedback('Spin the wheel to begin!');showTime();draw();render();}
+$('teamDialog').addEventListener('cancel',event=>event.preventDefault());$('spin').onclick=spin;$('pause').onclick=pause;$('skip').onclick=()=>finish(false,'Answer revealed.');$('reset').onclick=()=>{if((score||pool.length!==data.length||spinning||picked!==null)&&!confirm('Start a new game and reset the score?'))return;reset();};$('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen();}catch{feedback('Full screen unavailable. Try F11 in your browser.');}};document.addEventListener('fullscreenchange',()=>{$('full').textContent=document.fullscreenElement?'Exit full screen':'⛶ Full screen';});$('rules').onclick=()=>{if(picked!==null&&!paused)pause();$('help').showModal();};$('closeHelp').onclick=()=>$('help').close();reset();
+</script></body></html>
