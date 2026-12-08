@@ -19,13 +19,57 @@
 .sentence.wrong,.sentence.wrong:disabled,.sentence.wrong:hover:not(:disabled){background:#492332;border-color:#ff929c;color:#ffe6e8;box-shadow:inset 4px 0 #ff929c}
 .wrong-mark{margin-left:auto;flex-shrink:0;color:#ffb5ba;font-weight:bold;font-size:.85em}
 .feedback.bad{background:#492332;border:1px solid #ff929c;border-radius:10px;padding:12px;margin-top:10px}
+
+/* How to play: structured game guide */
+#help{width:min(620px,calc(100% - 24px));max-width:620px;max-height:calc(100dvh - 32px);overflow-y:auto;padding:24px 28px;border-color:#405774;box-shadow:0 24px 80px #0008}
+#help .help-header{text-align:center;margin-bottom:20px}
+#help .help-header h2{font-size:30px;margin:6px 0}
+#help .help-steps{list-style:none;counter-reset:help-step;display:grid;gap:14px;margin:0;padding:0}
+#help .help-steps li{counter-increment:help-step;display:grid;grid-template-columns:34px minmax(0,1fr);gap:12px;align-items:start}
+#help .help-steps li::before{content:counter(help-step);display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:#233c5c;color:var(--accent);font-weight:bold;font-size:16px}
+#help .help-steps strong{display:block;font-size:16px;margin:1px 0 3px}
+#help .help-steps p,#help .help-scoring p{font-size:14px;line-height:1.4}
+#help .help-scoring{margin-top:20px;padding:15px 17px;background:#0d172b;border:1px solid var(--line);border-radius:14px}
+#help .help-scoring h3{margin:0 0 5px;font-size:17px;color:var(--accent)}
+#help .help-points{margin:10px 0 0}
+#help .help-points div{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0}
+#help .help-points div+div{border-top:1px solid var(--line)}
+#help .help-points dt{font-size:14px;color:#e5edfa}
+#help .help-points dd{margin:0;font-weight:bold;font-variant-numeric:tabular-nums;white-space:nowrap}
+#help .points-high{color:#77e3aa}#help .points-mid{color:#facc15}#help .points-low{color:#fdba74}#help .points-zero{color:#ffb5ba}
+#help #closeHelp{margin-top:20px;font-size:18px}
+@media(max-width:480px){#help{padding:18px}#help .help-header{margin-bottom:14px}#help .help-steps{gap:10px}#help .help-scoring{padding:12px}}
 </style></head><body><main><header><div><div class="eyebrow">ENGLISH CLASS • VOCABULARY GAME</div><h1>Collocation Lucky Draw</h1><p>Spin the wheel. Find the sentence. Complete the collocation!</p></div><div class="toolbar"><button id="rules">How to play</button><button id="full">⛶ Full screen</button><button id="reset">↻ Reset</button></div></header>
 <section class="leaderboard">
     <h2>🏆 Leaderboard</h2>
     <ol id="ranking" aria-label="Team rankings" aria-live="polite"></ol>
     <p id="winningTeam" hidden></p>
 </section>
-<div class="layout"><section class="panel"><div class="stats"><div class="stat"><span>Total points</span><strong id="score">0 / 36</strong></div><div class="stat"><span>Remaining</span><strong id="remaining">12</strong></div><div class="stat"><span>Time left</span><strong id="time">15s</strong><div class="timerbar"><i id="bar"></i></div></div></div><div class="wheelwrap"><div class="pointer"></div><svg id="wheel" class="wheel" viewBox="0 0 400 400" role="img" aria-label="Random word wheel"></svg></div><button id="spin" class="primary">SPIN THE WHEEL</button><div class="wordbox" aria-live="polite"><small>YOUR LUCKY WORD</small><strong id="word">Ready?</strong></div><div class="actions"><button id="pause" disabled>Pause timer</button><button id="skip" disabled>Reveal / skip</button></div><p class="rules">One attempt per round. Select the answering team after each correct answer. Each word is drawn only once per game.<br><strong>Time left: 10–15s = +3 • 5–9s = +2 • 1–4s = +1</strong></p></section><section class="panel"><h2>Find the matching sentence</h2><p>Click the sentence that best fits your lucky word.</p><div id="feedback" class="feedback" role="status">Spin the wheel to begin!</div><div id="sentences" class="sentences"></div></section></div></main><dialog id="help"><h2>How to play</h2><p>1. Spin the wheel to draw a random word.<br>2. Find the sentence that matches the word.<br>3. Click your answer within 15 seconds.<br>4. After a correct answer, select the team that answered. Points depend on the time remaining when the answer is clicked: 10–15s = 3 points; 5–9s = 2 points; 1–4s = 1 point. Time out = 0 points. You have only one attempt per round. An incorrect answer ends the round immediately, reveals the correct answer and awards no points.<br>5. Each word is removed after its round. Play until all words have been drawn.</p><button id="closeHelp">Let's play!</button></dialog>
+<div class="layout"><section class="panel"><div class="stats"><div class="stat"><span>Total points</span><strong id="score">0 / 36</strong></div><div class="stat"><span>Remaining</span><strong id="remaining">12</strong></div><div class="stat"><span>Time left</span><strong id="time">15s</strong><div class="timerbar"><i id="bar"></i></div></div></div><div class="wheelwrap"><div class="pointer"></div><svg id="wheel" class="wheel" viewBox="0 0 400 400" role="img" aria-label="Random word wheel"></svg></div><button id="spin" class="primary">SPIN THE WHEEL</button><div class="wordbox" aria-live="polite"><small>YOUR LUCKY WORD</small><strong id="word">Ready?</strong></div><div class="actions"><button id="pause" disabled>Pause timer</button><button id="skip" disabled>Reveal / skip</button></div><p class="rules">One attempt per round. Select the answering team after each correct answer. Each word is drawn only once per game.<br><strong>Time left: 10–15s = +3 • 5–9s = +2 • 1–4s = +1</strong></p></section><section class="panel"><h2>Find the matching sentence</h2><p>Click the sentence that best fits your lucky word.</p><div id="feedback" class="feedback" role="status">Spin the wheel to begin!</div><div id="sentences" class="sentences"></div></section></div></main><dialog id="help" aria-labelledby="helpTitle">
+  <div class="help-header">
+    <div class="eyebrow">GAME GUIDE</div>
+    <h2 id="helpTitle">How to play</h2>
+    <p>Spin. Match. Score!</p>
+  </div>
+  <ol class="help-steps">
+    <li><div><strong>Spin the wheel</strong><p>Draw a random word.</p></div></li>
+    <li><div><strong>Find the matching sentence</strong><p>Choose the correct collocation within 15 seconds.</p></div></li>
+    <li><div><strong>One attempt only</strong><p>A wrong answer or time out ends the round. The correct answer is revealed.</p></div></li>
+    <li><div><strong>Select the team</strong><p>After a correct answer, choose the team to award its points.</p></div></li>
+    <li><div><strong>Play until the wheel is empty</strong><p>Each word is drawn only once. The team with the most points wins.</p></div></li>
+  </ol>
+  <section class="help-scoring" aria-labelledby="scoringTitle">
+    <h3 id="scoringTitle">Scoring system</h3>
+    <p>Points are based on the remaining time.</p>
+    <dl class="help-points">
+      <div><dt>10–15 seconds</dt><dd class="points-high">+3 pts</dd></div>
+      <div><dt>5–9 seconds</dt><dd class="points-mid">+2 pts</dd></div>
+      <div><dt>1–4 seconds</dt><dd class="points-low">+1 pt</dd></div>
+      <div><dt>Wrong answer / time out</dt><dd class="points-zero">0 pts</dd></div>
+    </dl>
+  </section>
+  <button id="closeHelp" class="primary">Let's play!</button>
+</dialog>
 <dialog id="teamDialog" aria-labelledby="teamHeading">
   <h2 id="teamHeading">🎉 Correct Answer!</h2>
   <p id="correctSentence"></p>
