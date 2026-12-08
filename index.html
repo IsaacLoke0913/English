@@ -47,7 +47,7 @@
     <ol id="ranking" aria-label="Team rankings" aria-live="polite"></ol>
     <p id="winningTeam" hidden></p>
 </section>
-<div class="layout"><section class="panel"><div class="stats"><div class="stat"><span>Total points</span><strong id="score">0 / 36</strong></div><div class="stat"><span>Remaining</span><strong id="remaining">12</strong></div><div class="stat"><span>Time left</span><strong id="time">25s</strong><div class="timerbar"><i id="bar"></i></div></div></div><div class="wheelwrap"><div class="pointer"></div><svg id="wheel" class="wheel" viewBox="0 0 400 400" role="img" aria-label="Random word wheel"></svg></div><button id="spin" class="primary">SPIN THE WHEEL</button><div class="wordbox" aria-live="polite"><small>YOUR LUCKY WORD</small><strong id="word">Ready?</strong></div><div class="actions"><button id="pause" disabled>Pause timer</button><button id="skip" disabled>Reveal / skip</button></div><p class="rules">One attempt per round. Select the answering team after each correct answer. Each word is drawn only once per game.<br><strong>Time left: 20–25s = +3 • 10–19s = +2 • 1–9s = +1</strong></p></section><section class="panel"><h2>Find the matching sentence</h2><p>Click the sentence that best fits your lucky word.</p><div id="feedback" class="feedback" role="status">Spin the wheel to begin!</div><div id="sentences" class="sentences"></div></section></div>
+<div class="layout"><section class="panel"><div class="stats"><div class="stat"><span>Total points</span><strong id="score">0 / 36</strong></div><div class="stat"><span>Remaining</span><strong id="remaining">12</strong></div><div class="stat"><span>Time left</span><strong id="time">25s</strong><div class="timerbar"><i id="bar"></i></div></div></div><div class="wheelwrap"><div class="pointer"></div><svg id="wheel" class="wheel" viewBox="0 0 400 400" role="img" aria-label="Random word wheel"></svg></div><button id="spin" class="primary">SPIN THE WHEEL</button><div class="wordbox" aria-live="polite"><small>YOUR LUCKY WORD</small><strong id="word">Ready?</strong></div><div class="actions"><button id="pause" disabled>Pause timer</button><button id="skip" disabled>Reveal / skip</button></div><p class="rules">You can retry incorrect answers before time runs out. Select the answering team after each correct answer. Each word is drawn only once per game.<br><strong>Time left: 20–25s = +3 • 10–19s = +2 • 1–9s = +1</strong></p></section><section class="panel"><h2>Find the matching sentence</h2><p>Click the sentence that best fits your lucky word.</p><div id="feedback" class="feedback" role="status">Spin the wheel to begin!</div><div id="sentences" class="sentences"></div></section></div>
 <footer class="site-footer">Copyright © 2026 by Hao. All rights reserved.</footer>
 </main><dialog id="help" aria-labelledby="helpTitle">
   <div class="help-header">
@@ -58,7 +58,7 @@
   <ol class="help-steps">
     <li><div><strong>Spin the wheel</strong><p>Draw a random word.</p></div></li>
     <li><div><strong>Find the matching sentence</strong><p>Choose the correct collocation within 25 seconds.</p></div></li>
-    <li><div><strong>One attempt only</strong><p>A wrong answer or time out ends the round. The correct answer is revealed.</p></div></li>
+    <li><div><strong>Try again if incorrect</strong><p>You can choose another sentence while the timer continues. If time runs out, the correct answer is revealed.</p></div></li>
     <li><div><strong>Select the team</strong><p>After a correct answer, choose the team to award its points.</p></div></li>
     <li><div><strong>Play until the wheel is empty</strong><p>Each word is drawn only once. The team with the most points wins.</p></div></li>
   </ol>
@@ -69,7 +69,7 @@
       <div><dt>20–25 seconds</dt><dd class="points-high">+3 pts</dd></div>
       <div><dt>10–19 seconds</dt><dd class="points-mid">+2 pts</dd></div>
       <div><dt>1–9 seconds</dt><dd class="points-low">+1 pt</dd></div>
-      <div><dt>Wrong answer / time out</dt><dd class="points-zero">0 pts</dd></div>
+      <div><dt>Incorrect attempt / time out</dt><dd class="points-zero">0 pts</dd></div>
     </dl>
   </section>
   <button id="closeHelp" class="primary">Let's play!</button>
@@ -181,7 +181,7 @@ function stopTimer(){clearInterval(interval);interval=null;}
 function tick(){left=Math.max(0,deadline-performance.now());showTime();if(left<=0)finish(false,'Time’s up!');}
 function startTimer(){stopTimer();deadline=performance.now()+left;interval=setInterval(tick,100);showTime();}
 function spin(){if(spinning||picked!==null||pendingAward!==null||!pool.length)return;wrongAnswers.clear();spinning=true;paused=false;left=25000;showTime();$('word').textContent='Spinning…';feedback('Get ready to match the word!');render();const idx=Math.floor(Math.random()*pool.length),selected=pool[idx];const center=(idx+.5)*360/pool.length;const target=(360-center)%360;rotation=360*5+target;$('wheel').style.transform=`rotate(${rotation}deg)`;const g=generation;spinTimeout=setTimeout(()=>{if(g!==generation)return;spinning=false;picked=selected;$('word').textContent=data[picked].word;feedback('Choose the matching sentence.');render();startTimer();},matchMedia('(prefers-reduced-motion: reduce)').matches?120:3550);}
-function answer(id,b){if(picked===null||paused||Object.hasOwn(results,id))return;const answeredAt=performance.now();if(answeredAt>=deadline){finish(false,'Time’s up!');return;}if(id===picked){finish(true,'Correct! Select the team that answered.',answeredAt);}else{wrongAnswers.add(id);finish(false,'✕ Incorrect! No points this round. Correct answer:');}}
+function answer(id,b){if(picked===null||paused||Object.hasOwn(results,id))return;const answeredAt=performance.now();if(answeredAt>=deadline){finish(false,'Time’s up!');return;}if(id===picked){finish(true,'Correct! Select the team that answered.',answeredAt);}else{wrongAnswers.add(id);markWrong(b);feedback('✕ Incorrect! Try another sentence before time runs out.','bad');}}
 function finish(correct,message,answeredAt=performance.now()){
     if(picked===null)return;
     if(!paused)left=Math.max(0,deadline-answeredAt);
