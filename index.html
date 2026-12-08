@@ -25,7 +25,7 @@
     <ol id="ranking" aria-label="Team rankings" aria-live="polite"></ol>
     <p id="winningTeam" hidden></p>
 </section>
-<div class="layout"><section class="panel"><div class="stats"><div class="stat"><span>Score</span><strong id="score">0 / 12</strong></div><div class="stat"><span>Remaining</span><strong id="remaining">12</strong></div><div class="stat"><span>Time left</span><strong id="time">15s</strong><div class="timerbar"><i id="bar"></i></div></div></div><div class="wheelwrap"><div class="pointer"></div><svg id="wheel" class="wheel" viewBox="0 0 400 400" role="img" aria-label="Random word wheel"></svg></div><button id="spin" class="primary">SPIN THE WHEEL</button><div class="wordbox" aria-live="polite"><small>YOUR LUCKY WORD</small><strong id="word">Ready?</strong></div><div class="actions"><button id="pause" disabled>Pause timer</button><button id="skip" disabled>Reveal / skip</button></div><p class="rules">One attempt per round. Select the answering team after each correct answer. Each word is drawn only once per game.</p></section><section class="panel"><h2>Find the matching sentence</h2><p>Click the sentence that best fits your lucky word.</p><div id="feedback" class="feedback" role="status">Spin the wheel to begin!</div><div id="sentences" class="sentences"></div></section></div></main><dialog id="help"><h2>How to play</h2><p>1. Spin the wheel to draw a random word.<br>2. Find the sentence that matches the word.<br>3. Click your answer within 15 seconds.<br>4. After a correct answer, select the team that answered. That team earns the configured points. You have only one attempt per round. An incorrect answer ends the round immediately, reveals the correct answer and awards no points.<br>5. Each word is removed after its round. Play until all words have been drawn.</p><button id="closeHelp">Let's play!</button></dialog>
+<div class="layout"><section class="panel"><div class="stats"><div class="stat"><span>Total points</span><strong id="score">0 / 36</strong></div><div class="stat"><span>Remaining</span><strong id="remaining">12</strong></div><div class="stat"><span>Time left</span><strong id="time">15s</strong><div class="timerbar"><i id="bar"></i></div></div></div><div class="wheelwrap"><div class="pointer"></div><svg id="wheel" class="wheel" viewBox="0 0 400 400" role="img" aria-label="Random word wheel"></svg></div><button id="spin" class="primary">SPIN THE WHEEL</button><div class="wordbox" aria-live="polite"><small>YOUR LUCKY WORD</small><strong id="word">Ready?</strong></div><div class="actions"><button id="pause" disabled>Pause timer</button><button id="skip" disabled>Reveal / skip</button></div><p class="rules">One attempt per round. Select the answering team after each correct answer. Each word is drawn only once per game.<br><strong>Time left: 10–15s = +3 • 5–9s = +2 • 1–4s = +1</strong></p></section><section class="panel"><h2>Find the matching sentence</h2><p>Click the sentence that best fits your lucky word.</p><div id="feedback" class="feedback" role="status">Spin the wheel to begin!</div><div id="sentences" class="sentences"></div></section></div></main><dialog id="help"><h2>How to play</h2><p>1. Spin the wheel to draw a random word.<br>2. Find the sentence that matches the word.<br>3. Click your answer within 15 seconds.<br>4. After a correct answer, select the team that answered. Points depend on the time remaining when the answer is clicked: 10–15s = 3 points; 5–9s = 2 points; 1–4s = 1 point. Time out = 0 points. You have only one attempt per round. An incorrect answer ends the round immediately, reveals the correct answer and awards no points.<br>5. Each word is removed after its round. Play until all words have been drawn.</p><button id="closeHelp">Let's play!</button></dialog>
 <dialog id="teamDialog" aria-labelledby="teamHeading">
   <h2 id="teamHeading">🎉 Correct Answer!</h2>
   <p id="correctSentence"></p>
@@ -54,7 +54,12 @@ const data = [
 
 // EDIT TEAM NAMES AND POINTS HERE
 const teamNames = ['Team A', 'Team B', 'Team C', 'Team D'];
-const pointsPerAnswer = 1;
+// Points depend on the whole seconds shown on the countdown.
+function pointsForTime(ms) {
+    const seconds = Math.ceil(Math.max(0,ms)/1000);
+    return seconds >= 10 ? 3 : seconds >= 5 ? 2 : seconds >= 1 ? 1 : 0;
+}
+let pendingPoints = 0;
 const teamScores = Object.fromEntries(teamNames.map(name => [name, 0]));
 let pendingAward = null;
 
@@ -95,7 +100,7 @@ function selectTeam() {
     teamNames.forEach(team => {
         const button = document.createElement('button');
         button.type = 'button';
-        button.textContent = team + ' (+' + pointsPerAnswer + ')';
+        button.textContent = team + ' (+' + pendingPoints + ')';
         button.onclick = () => awardPoint(team);
         buttons.append(button);
     });
@@ -105,11 +110,13 @@ function selectTeam() {
 function awardPoint(team) {
     if (pendingAward === null || !Object.hasOwn(teamScores,team)) return;
     const id = pendingAward;
+    const awarded = pendingPoints;
     pendingAward = null; // prevent duplicate awards
-    teamScores[team] += pointsPerAnswer;
-    score++;
+    pendingPoints = 0;
+    teamScores[team] += awarded;
+    score += awarded;
     $('teamDialog').close();
-    feedback(team + ' earns ' + pointsPerAnswer + ' point(s)! ' + data[id].sentence.replace('___',data[id].word.toLowerCase()) + (!pool.length ? ` Final score: ${score}/${data.length}.` : ' Spin again for the next word.'),'good');
+    feedback(team + ' earns ' + awarded + ' point(s)! ' + data[id].sentence.replace('___',data[id].word.toLowerCase()) + (!pool.length ? ` Final score: ${score}/${data.length*3} pts.` : ' Spin again for the next word.'),'good');
     render();
 }
 
@@ -121,27 +128,27 @@ function showTime(){let s=Math.ceil(left/1000);$('time').textContent=s+'s';$('ti
 function feedback(message,kind=''){$('feedback').textContent=message;$('feedback').className='feedback '+kind;}
 const wrongAnswers = new Set();
 function markWrong(b){b.classList.add('wrong');if(!b.querySelector('.wrong-mark')){const mark=document.createElement('span');mark.className='wrong-mark';mark.textContent='✕ Incorrect';b.append(mark);}}
-function render(){ $('score').textContent=score+' / '+data.length;$('remaining').textContent=pool.length;updateLeaderboard();$('spin').disabled=spinning||picked!==null||pendingAward!==null||!pool.length;$('spin').textContent=pendingAward!==null?'SELECT A TEAM':spinning?'SPINNING…':!pool.length?'GAME COMPLETE':'SPIN THE WHEEL';$('pause').disabled=picked===null;$('pause').textContent=paused?'Resume timer':'Pause timer';$('skip').disabled=picked===null;const list=$('sentences');list.replaceChildren();order.forEach((id,i)=>{const b=document.createElement('button');b.className='sentence';b.disabled=picked===null||paused||Object.hasOwn(results,id);const num=document.createElement('span');num.className='number';num.textContent=String(i+1).padStart(2,'0');const t=document.createElement('span');const parts=data[id].sentence.split('___');t.append(document.createTextNode(parts[0]));if(Object.hasOwn(results,id)){const answer=document.createElement('span');answer.className='fill';answer.textContent=data[id].word.toLowerCase();t.append(answer);b.classList.add(results[id]?'done':'miss');}else{t.append(document.createTextNode('________'));}t.append(document.createTextNode(parts[1]));b.append(num,t);if(Object.hasOwn(results,id)){const mark=document.createElement('span');mark.style.marginLeft='auto';mark.textContent=results[id]?'✓':'–';b.append(mark);}if(wrongAnswers.has(id)&&!Object.hasOwn(results,id))markWrong(b);b.onclick=()=>answer(id,b);list.append(b);});}
+function render(){ $('score').textContent=score+' / '+(data.length*3);$('remaining').textContent=pool.length;updateLeaderboard();$('spin').disabled=spinning||picked!==null||pendingAward!==null||!pool.length;$('spin').textContent=pendingAward!==null?'SELECT A TEAM':spinning?'SPINNING…':!pool.length?'GAME COMPLETE':'SPIN THE WHEEL';$('pause').disabled=picked===null;$('pause').textContent=paused?'Resume timer':'Pause timer';$('skip').disabled=picked===null;const list=$('sentences');list.replaceChildren();order.forEach((id,i)=>{const b=document.createElement('button');b.className='sentence';b.disabled=picked===null||paused||Object.hasOwn(results,id);const num=document.createElement('span');num.className='number';num.textContent=String(i+1).padStart(2,'0');const t=document.createElement('span');const parts=data[id].sentence.split('___');t.append(document.createTextNode(parts[0]));if(Object.hasOwn(results,id)){const answer=document.createElement('span');answer.className='fill';answer.textContent=data[id].word.toLowerCase();t.append(answer);b.classList.add(results[id]?'done':'miss');}else{t.append(document.createTextNode('________'));}t.append(document.createTextNode(parts[1]));b.append(num,t);if(Object.hasOwn(results,id)){const mark=document.createElement('span');mark.style.marginLeft='auto';mark.textContent=results[id]?'✓':'–';b.append(mark);}if(wrongAnswers.has(id)&&!Object.hasOwn(results,id))markWrong(b);b.onclick=()=>answer(id,b);list.append(b);});}
 function stopTimer(){clearInterval(interval);interval=null;}
 function tick(){left=Math.max(0,deadline-performance.now());showTime();if(left<=0)finish(false,'Time’s up!');}
 function startTimer(){stopTimer();deadline=performance.now()+left;interval=setInterval(tick,100);showTime();}
 function spin(){if(spinning||picked!==null||pendingAward!==null||!pool.length)return;wrongAnswers.clear();spinning=true;paused=false;left=15000;showTime();$('word').textContent='Spinning…';feedback('Get ready to match the word!');render();const idx=Math.floor(Math.random()*pool.length),selected=pool[idx];const center=(idx+.5)*360/pool.length;const target=(360-center)%360;rotation=360*5+target;$('wheel').style.transform=`rotate(${rotation}deg)`;const g=generation;spinTimeout=setTimeout(()=>{if(g!==generation)return;spinning=false;picked=selected;$('word').textContent=data[picked].word;feedback('Choose the matching sentence.');render();startTimer();},matchMedia('(prefers-reduced-motion: reduce)').matches?120:3550);}
-function answer(id,b){if(picked===null||paused||Object.hasOwn(results,id))return;if(performance.now()>=deadline){finish(false,'Time’s up!');return;}if(id===picked){finish(true,'Correct! Select the team that answered.');}else{wrongAnswers.add(id);finish(false,'✕ Incorrect! No points this round. Correct answer:');}}
-function finish(correct,message){
+function answer(id,b){if(picked===null||paused||Object.hasOwn(results,id))return;const answeredAt=performance.now();if(answeredAt>=deadline){finish(false,'Time’s up!');return;}if(id===picked){finish(true,'Correct! Select the team that answered.',answeredAt);}else{wrongAnswers.add(id);finish(false,'✕ Incorrect! No points this round. Correct answer:');}}
+function finish(correct,message,answeredAt=performance.now()){
     if(picked===null)return;
-    if(!paused)left=Math.max(0,deadline-performance.now());
+    if(!paused)left=Math.max(0,deadline-answeredAt);
     stopTimer();showTime();
     const id=picked;
     results[id]=correct;
     pool=pool.filter(x=>x!==id);
     picked=null;paused=false;
-    if(correct)pendingAward=id;
+    if(correct){pendingAward=id;pendingPoints=pointsForTime(left);message='Correct! +'+pendingPoints+' point(s). Select the team that answered.';}
     $('word').textContent=data[id].word;
-    feedback(message+' '+data[id].sentence.replace('___',data[id].word.toLowerCase())+(correct?'':!pool.length?` Final score: ${score}/${data.length}.`:' Spin again for the next word.'),correct?'good':'bad');
+    feedback(message+' '+data[id].sentence.replace('___',data[id].word.toLowerCase())+(correct?'':!pool.length?` Final score: ${score}/${data.length*3} pts.`:' Spin again for the next word.'),correct?'good':'bad');
     draw();render();
     if(correct)selectTeam();
 }
 function pause(){if(picked===null)return;if(!paused){left=Math.max(0,deadline-performance.now());if(left<=0){finish(false,'Time’s up!');return;}stopTimer();paused=true;feedback('Timer paused.');showTime();}else{paused=false;feedback('Choose the matching sentence.');startTimer();}render();}
-function reset(){wrongAnswers.clear();pendingAward=null;for(const team of teamNames)teamScores[team]=0;if($('teamDialog').open)$('teamDialog').close();generation++;clearTimeout(spinTimeout);stopTimer();pool=data.map((_,i)=>i);order=shuffle([...pool]);results={};score=0;picked=null;spinning=false;paused=false;left=15000;$('word').textContent='Ready?';feedback('Spin the wheel to begin!');showTime();draw();render();}
+function reset(){wrongAnswers.clear();pendingAward=null;pendingPoints=0;for(const team of teamNames)teamScores[team]=0;if($('teamDialog').open)$('teamDialog').close();generation++;clearTimeout(spinTimeout);stopTimer();pool=data.map((_,i)=>i);order=shuffle([...pool]);results={};score=0;picked=null;spinning=false;paused=false;left=15000;$('word').textContent='Ready?';feedback('Spin the wheel to begin!');showTime();draw();render();}
 $('teamDialog').addEventListener('cancel',event=>event.preventDefault());$('spin').onclick=spin;$('pause').onclick=pause;$('skip').onclick=()=>finish(false,'Answer revealed.');$('reset').onclick=()=>{if((score||pool.length!==data.length||spinning||picked!==null)&&!confirm('Start a new game and reset the score?'))return;reset();};$('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen();}catch{feedback('Full screen unavailable. Try F11 in your browser.');}};document.addEventListener('fullscreenchange',()=>{$('full').textContent=document.fullscreenElement?'Exit full screen':'⛶ Full screen';});$('rules').onclick=()=>{if(picked!==null&&!paused)pause();$('help').showModal();};$('closeHelp').onclick=()=>$('help').close();reset();
 </script></body></html>
